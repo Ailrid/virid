@@ -29,6 +29,7 @@ import { WebSocketPool } from "./websocket/pool";
 
 export * from "./interfaces";
 export * from "./websocket";
+export { WebSocketPool } from "./websocket/pool";
 
 export class WebSocketPlugin implements ViridPlugin<WebSocketPluginOption> {
   name = "@virid/websocket";
@@ -45,6 +46,7 @@ export class WebSocketPlugin implements ViridPlugin<WebSocketPluginOption> {
 
     // Register middleware to intercept BootstrapSocketMessage and ToWebSocketMessage
     app.useMiddleware(createWebSocketMiddleware(this.pool));
+    app.spawn(this.pool);
   }
 
   private handleIncomingData(url: string, rawdata: string): void {

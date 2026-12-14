@@ -109,3 +109,28 @@ export class SendCommandMessage extends ToWebSocketMessage {
 // Dispatch instructions directly within business logic
 SendCommandMessage.send("recalibrate", 1);
 ```
+
+### 4. WebSocketOpenedMessage/WebSocketClosedMessage
+
+- **Function**：Two special message types are automatically emitted by the library when the connection is opened or closed. Users can determine the logic they should execute by listening to these two messages.
+- **Example**：
+
+```ts
+import { WebSocketOpenedMessage,WebSocketClosedMessage,WebSocketPool } from "@virid/websocket";
+import {System} from "@virid/core"
+
+class Test{
+  @System()
+  static open(message:WebSocketOpenedMessage,pool:WebSocketPool){
+    const url = message.url;
+    // You can directly manipulate ws
+    const ws = pool.getOrCreate(url);
+  }
+  @System()
+  static close(message:WebSocketOpenedMessage,pool:WebSocketPool){
+    const url = message.url;
+    const code = message.code;
+    const reason =  message.reason;
+  }
+}
+```

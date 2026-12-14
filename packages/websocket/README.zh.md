@@ -108,4 +108,30 @@ export class SendCommandMessage extends ToWebSocketMessage {
 
 // 在业务代码中直接发送指令
 SendCommandMessage.send("recalibrate", 1);
+
+```
+
+### 4. WebSocketOpenedMessage/WebSocketClosedMessage
+
+- **功能**：两个特殊的消息类，当连接打开或者关闭时由库自动发出，用户可以通过监听这两个消息来判断自己应该执行的逻辑。
+- **示例**：
+
+```typescript
+import { WebSocketOpenedMessage,WebSocketClosedMessage,WebSocketPool } from "@virid/websocket";
+import {System} from "@virid/core"
+
+class Test{
+  @System()
+  static open(message:WebSocketOpenedMessage,pool:WebSocketPool){
+    const url = message.url;
+    // 可以直接操纵ws
+    const ws = pool.getOrCreate(url);
+  }
+  @System()
+  static close(message:WebSocketOpenedMessage,pool:WebSocketPool){
+    const url = message.url;
+    const code = message.code;
+    const reason =  message.reason;
+  }
+}
 ```

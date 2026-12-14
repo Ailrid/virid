@@ -4,6 +4,11 @@
  * Project: Virid WebSocket
  */
 import { MessageWriter } from "@virid/core";
+import {
+  WebSocketOpenedMessage,
+  WebSocketClosedMessage,
+  WebSocketCloseCode,
+} from "./message";
 
 export class ManagedWebSocket {
   private ws: WebSocket | null = null;
@@ -19,15 +24,10 @@ export class ManagedWebSocket {
   }
 
   public connect(): void {
-    MessageWriter.info(
-      `[Virid WebSocket] Connecting to target url: ${this.url}`,
-    );
     this.ws = new WebSocket(this.url);
 
     this.ws.onopen = () => {
-      MessageWriter.info(
-        `[Virid WebSocket] Connection established successfully for: ${this.url}`,
-      );
+      WebSocketOpenedMessage.send(this.url);
     };
 
     this.ws.onmessage = (event) => {
@@ -43,10 +43,17 @@ export class ManagedWebSocket {
     };
 
     this.ws.onclose = () => {
-      MessageWriter.warn(
-        `[Virid WebSocket] Connection closed for url: ${this.url}`,
+      WebSocketClosedMessage.send(
+        this.url,
+        WebSocketCloseCode.ManualClose,
+        "Connection closed",
       );
       if (!this.isIntentionalClose) {
+        WebSocketClosedMessage.send(
+          this.url,
+          WebSocketCloseCode.NetworkError,
+          "An unknown network error caused the connection to be closed",
+        );
         this.reconnectTimer = setTimeout(() => {
           this.connect();
         }, this.reconnectInterval);

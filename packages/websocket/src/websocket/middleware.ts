@@ -7,7 +7,7 @@ import { type Middleware, MessageWriter } from "@virid/core";
 import {
   ToWebSocketMessage,
   ConnectWebSocketMessage,
-  DisconnectWebMessage,
+  DisconnectWebSocketMessage,
 } from "./message";
 import { WebSocketPool } from "./pool";
 
@@ -15,7 +15,7 @@ export const createWebSocketMiddleware = (pool: WebSocketPool): Middleware => {
   return (message, next) => {
     // Handle bootstrap connection request
     if (message instanceof ConnectWebSocketMessage) {
-      const url = message.__virid_websocket_url;
+      const url = message.url;
       if (url) {
         pool.getOrCreate(url);
       } else {
@@ -27,8 +27,8 @@ export const createWebSocketMiddleware = (pool: WebSocketPool): Middleware => {
       }
       return;
     }
-    if (message instanceof DisconnectWebMessage) {
-      const url = message.__virid_websocket_url;
+    if (message instanceof DisconnectWebSocketMessage) {
+      const url = message.url;
       if (url) {
         pool.close(url);
       } else {

@@ -17,13 +17,35 @@ export abstract class ToWebSocketMessage extends EventMessage {
 }
 
 export class ConnectWebSocketMessage extends EventMessage {
-  constructor(public __virid_websocket_url: string) {
+  constructor(public url: string) {
     super();
   }
 }
 
-export class DisconnectWebMessage extends EventMessage {
-  constructor(public __virid_websocket_url: string) {
+export class DisconnectWebSocketMessage extends EventMessage {
+  constructor(public url: string) {
+    super();
+  }
+}
+
+export class WebSocketOpenedMessage extends EventMessage {
+  constructor(public url: string) {
+    super();
+  }
+}
+
+export enum WebSocketCloseCode {
+  ManualClose,
+  HeartbeatTimeout,
+  NetworkError,
+}
+
+export class WebSocketClosedMessage extends EventMessage {
+  constructor(
+    public url: string,
+    public code: WebSocketCloseCode,
+    public reason: string,
+  ) {
     super();
   }
 }
